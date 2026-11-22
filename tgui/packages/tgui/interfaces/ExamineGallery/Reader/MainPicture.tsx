@@ -54,9 +54,11 @@ const mainPictureStatus = (
   } else if (limitText) {
     status = limitText;
   } else if (!selectedArrived) {
-    status = pictures.isSlow(selectedUrl)
-      ? 'This picture is taking a while to load.'
-      : 'Loading...';
+    if (pictures.isSlow(selectedUrl)) {
+      status = 'This picture is taking a while to load.';
+    } else if (pictures.isWaiting(selectedUrl)) {
+      status = 'Waiting on Image Host';
+    }
   } else if (!selectedShowable) {
     status = PICTURE_TOO_NARROW_TEXT;
   }

@@ -7,6 +7,8 @@ import {
   readPictureSize,
 } from '../common/pictureSize';
 
+/** How long the selected picture may take before the viewer says it is waiting */
+const SELECTED_PICTURE_NOTICE_MS = 1000;
 const SELECTED_PICTURE_WAIT_MS = 8000;
 
 export const usePictures = (images: string[], selected: number) => {
@@ -14,6 +16,7 @@ export const usePictures = (images: string[], selected: number) => {
   const [sizes, setSizes] = useState<Record<string, [number, number]>>({});
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const [othersAllowed, setOthersAllowed] = useState(false);
+  const [waitingUrl, setWaitingUrl] = useState<string | null>(null);
   const [slowUrl, setSlowUrl] = useState<string | null>(null);
   const probes = useRef(new Map<string, ReturnType<typeof readPictureSize>>());
 
@@ -35,12 +38,19 @@ export const usePictures = (images: string[], selected: number) => {
       setOthersAllowed(true);
       return;
     }
+    const notice = setTimeout(
+      () => setWaitingUrl(selectedUrl),
+      SELECTED_PICTURE_NOTICE_MS,
+    );
     // A host that never answers gives no error to wait for
     const timer = setTimeout(() => {
       setOthersAllowed(true);
       setSlowUrl(selectedUrl);
     }, SELECTED_PICTURE_WAIT_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(notice);
+      clearTimeout(timer);
+    };
   }, [selectedUrl, selectedSettled]);
 
   useEffect(() => {
@@ -68,6 +78,7 @@ export const usePictures = (images: string[], selected: number) => {
     sizeOf: (url: string): [number, number] | undefined => sizes[url],
     aspectOf: (url: string): number | undefined => aspects[url],
     hasFailed: (url: string) => !!failed[url],
+    isWaiting: (url: string) => waitingUrl === url,
     isSlow: (url: string) => slowUrl === url,
     exceedsLimits,
     mayLoad,
