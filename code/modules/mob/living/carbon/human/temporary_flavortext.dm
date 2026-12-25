@@ -49,18 +49,12 @@
 			if(singles % 2)
 				text += marker
 		var/open_colours = (length(splittext(text, "-=")) - 1) - (length(splittext(text, "=-")) - 1)
-		var/list/colour_closers = list()
-		for(var/i in 1 to open_colours)
-			colour_closers += "=-"
-		text += jointext(colour_closers, "")
+		text += repeat_string(open_colours, "=-")
 	for(var/double in list("**", "__"))
 		if((length(splittext(text, double)) - 1) % 2)
 			text += double
 	var/open_small = (length(splittext(text, "((")) - 1) - (length(splittext(text, "))")) - 1)
-	var/list/small_closers = list()
-	for(var/i in 1 to open_small)
-		small_closers += "))"
-	text += jointext(small_closers, "")
+	text += repeat_string(open_small, "))")
 	return parsemarkdown_basic(text)
 
 /mob/living/carbon/human/Topic(href, href_list)

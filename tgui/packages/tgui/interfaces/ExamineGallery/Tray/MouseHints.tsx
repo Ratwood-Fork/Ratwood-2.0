@@ -36,25 +36,22 @@ export const HintGroup = (props: {
   second: MouseHint;
 }) => {
   const { first, second } = props;
+  const action = (hint: MouseHint) =>
+    hint.shown && (
+      <span className="ExamineGallery__mouseAction">
+        {hint.icon}
+        <span className="ExamineGallery__hintLabel">{hint.label}</span>
+      </span>
+    );
   return (
     <div className={props.className}>
-      {first.shown && (
-        <span className="ExamineGallery__mouseAction">
-          {first.icon}
-          <span className="ExamineGallery__hintLabel">{first.label}</span>
-        </span>
-      )}
+      {action(first)}
       {first.shown && second.shown && (
         <span className="ExamineGallery__hintSeparator" aria-hidden>
           |
         </span>
       )}
-      {second.shown && (
-        <span className="ExamineGallery__mouseAction">
-          {second.icon}
-          <span className="ExamineGallery__hintLabel">{second.label}</span>
-        </span>
-      )}
+      {action(second)}
     </div>
   );
 };

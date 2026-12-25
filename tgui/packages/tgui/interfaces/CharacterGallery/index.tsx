@@ -205,7 +205,7 @@ const CharacterGalleryContent = () => {
       editorScrollRef.current.scrollTop = 0;
     }
   }, [page, formId]);
-  const form = forms.find((entry) => entry.id === formId) ?? forms[0];
+  const form = forms.find((entry) => entry.id === formId)!;
   const collapseHeadshot = () => {
     setPage('overview');
     scrollRef.current
@@ -275,11 +275,15 @@ const CharacterGalleryContent = () => {
                   hidden={page !== 'headshot'}
                   ref={editorScrollRef}
                 >
-                  <HeadshotEditorPage
-                    form={form}
-                    sideBySide={editorView === 'ledger'}
-                    onClose={() => setPage('overview')}
+                  <GalleryLedgerHeader
+                    title="Headshot Editor"
+                    onClose={
+                      editorView === 'page'
+                        ? () => setPage('overview')
+                        : undefined
+                    }
                   />
+                  <HeadshotSection key={form.id} form={form} />
                 </GalleryLedgerPane>
               </GalleryLedger>
             </Stack.Item>
@@ -433,7 +437,7 @@ const ClearFormControls = (props: { form: ImageForm }) => {
   const busy = isBusy(form.id);
   return (
     <Box className="CharacterGallery__clear">
-      {Object.keys(form.alternates ?? {}).length > 0 && (
+      {Object.keys(form.alternates).length > 0 && (
         <Box mb={1}>
           <Button
             icon="exchange-alt"
@@ -469,24 +473,6 @@ const ClearFormControls = (props: { form: ImageForm }) => {
         </Button>
       )}
     </Box>
-  );
-};
-
-const HeadshotEditorPage = (props: {
-  form: ImageForm;
-  sideBySide: boolean;
-  onClose: () => void;
-}) => {
-  const { form, sideBySide, onClose } = props;
-  return (
-    <>
-      <GalleryLedgerHeader
-        title="Headshot Editor"
-        sideBySide={sideBySide}
-        onClose={sideBySide ? undefined : onClose}
-      />
-      <HeadshotSection key={form.id} form={form} />
-    </>
   );
 };
 

@@ -12,63 +12,21 @@ export type WorkArea = {
   size: Point;
 };
 
-/** Older popup records could contain the previous occupant's native window. */
-const shouldResetPopupSize = (
-  version: number | undefined,
-  outer: Point,
-  frame: Point,
-  preferred: Point,
-  area: WorkArea,
-): boolean => {
-  if (version) return false;
-  const width = outer[0] - frame[0];
-  const height = outer[1] - frame[1];
-  const relativeAspect = width / height / (preferred[0] / preferred[1]);
-  const fillsScreen = outer.every(
-    (edge, axis) => area.size[axis] > 0 && edge >= area.size[axis] * 0.95,
-  );
-  return (
-    relativeAspect > 2 ||
-    relativeAspect < 0.5 ||
-    (fillsScreen && (width > preferred[0] || height > preferred[1]))
-  );
-};
-
 /** Scale a new preview uniformly on short or narrow displays. */
 export const popupWindowSize = (
   geometry:
     | {
-        popupBoundsVersion?: number;
         popupAutomaticSize?: boolean;
         popupBounds?: WindowBounds;
-        size?: Point;
       }
     | undefined,
   preferred: Point,
   frame: Point,
   area: WorkArea,
 ): PopupSize => {
-  const outer = geometry?.popupBounds?.size;
-  if (outer && !geometry?.popupAutomaticSize) {
-    if (
-      !shouldResetPopupSize(
-        geometry?.popupBoundsVersion,
-        outer,
-        frame,
-        preferred,
-        area,
-      )
-    ) {
-      return { size: outer, automatic: false };
-    }
-  } else if (!geometry?.popupAutomaticSize && geometry?.size) {
-    return {
-      size: [
-        Math.round(geometry.size[0] + frame[0]),
-        Math.round(geometry.size[1] + frame[1]),
-      ],
-      automatic: false,
-    };
+  const saved = geometry?.popupBounds?.size;
+  if (saved && !geometry?.popupAutomaticSize) {
+    return { size: saved, automatic: false };
   }
   const scale = Math.min(
     1,

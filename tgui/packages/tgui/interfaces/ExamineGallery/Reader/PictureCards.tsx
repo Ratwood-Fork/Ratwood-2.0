@@ -3,11 +3,7 @@ import { classes } from 'tgui-core/react';
 import { resolveAsset } from '../../../assets';
 import { type ArtCrop, cropImageStyle } from '../../common/artViewSettings';
 import { CardBackground } from '../../common/CardBackground';
-import {
-  type Area,
-  type PictureBox,
-  pictureBox,
-} from '../../common/cardLayout';
+import type { PictureBox } from '../../common/cardLayout';
 import type { PictureMove } from '../pictureChange';
 import type { Pictures } from '../usePictures';
 
@@ -83,9 +79,7 @@ export const PictureCards = (props: {
   landed: PictureMove | null;
   dealWait: number;
   showable: (index: number) => boolean;
-  cardAspectAt: (index: number) => number | undefined;
-  area: Area;
-  margin: number;
+  cardBoxAt: (index: number) => PictureBox;
   plain: boolean;
 }) => {
   const {
@@ -101,9 +95,7 @@ export const PictureCards = (props: {
     landed,
     dealWait,
     showable,
-    cardAspectAt,
-    area,
-    margin,
+    cardBoxAt,
     plain,
   } = props;
   return (
@@ -131,7 +123,7 @@ export const PictureCards = (props: {
               ])}
               style={
                 {
-                  ...pictureBox(cardAspectAt(index) ?? 1, area, margin),
+                  ...cardBoxAt(index),
                   '--deal-delay': `${isShown ? dealWait : 0}ms`,
                 } as React.CSSProperties
               }

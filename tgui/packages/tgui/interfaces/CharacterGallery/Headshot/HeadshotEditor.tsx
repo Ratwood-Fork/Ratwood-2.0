@@ -4,7 +4,6 @@ import { classes } from 'tgui-core/react';
 
 import { DragSlider } from '../../../components';
 import { HEADSHOT_PANEL_SIZE } from '../../common/HeadshotFrame';
-import { pictureSizeLimitText } from '../../common/pictureSize';
 import { useGalleryBackend } from '../galleryBackend';
 import { LinkControls, MediaStatus } from '../LinkRow';
 import { HEADSHOT_SLOT } from '../slots';
@@ -48,10 +47,8 @@ export const HeadshotSection = (props: { form: ImageForm }) => {
   const { form } = props;
   const busy = isBusy(form.id);
   const media = useMediaStatus(form.headshot);
-  const { retry } = media;
   const size = media.tooLarge ? null : media.size;
-  const unloaded =
-    media.tooLarge && media.size ? pictureSizeLimitText(...media.size) : null;
+  const unloaded = media.limitText;
   const [showSliders, setShowSliders] = useState(false);
   const draft = useFramingDraft(form);
   const { framing, committed, follow, commit, abandon, discard } = draft;
@@ -257,10 +254,9 @@ export const HeadshotSection = (props: { form: ImageForm }) => {
       </Section>
       {form.id === 'character' && (
         <ChatAppearance
-          key={retry}
+          key={media.retry}
           form={form}
           framing={framing}
-          retry={retry}
           busy={busy}
         />
       )}

@@ -12,9 +12,7 @@ export const useZoomLimits = (props: {
   readerRef: React.RefObject<HTMLDivElement | null>;
   reading: boolean;
   selectedArrived: boolean;
-  box: ReadingBox;
-  boxAt: (area: Area, zoom: number) => ReadingBox;
-  area: Area;
+  limits: ReadingBox;
   readerArea: Area;
   readerState: ReaderState;
   onReaderChange: (state: ReaderState) => void;
@@ -24,15 +22,12 @@ export const useZoomLimits = (props: {
     readerRef,
     reading,
     selectedArrived,
-    box,
-    boxAt,
-    area,
+    limits,
     readerArea,
     readerState,
     onReaderChange,
     onZoomLimits,
   } = props;
-  const effectiveZoomLimits = reading ? box : boxAt(area, 1);
   useLayoutEffect(() => {
     if (
       !selectedArrived ||
@@ -40,20 +35,17 @@ export const useZoomLimits = (props: {
     ) {
       return;
     }
-    onZoomLimits({
-      min: effectiveZoomLimits.zoomMin,
-      max: effectiveZoomLimits.zoomMax,
-    });
+    onZoomLimits({ min: limits.zoomMin, max: limits.zoomMax });
     const clamped = Math.max(
-      effectiveZoomLimits.zoomMin,
-      Math.min(effectiveZoomLimits.zoomMax, readerState.zoom),
+      limits.zoomMin,
+      Math.min(limits.zoomMax, readerState.zoom),
     );
     if (reading && readerState.zoom !== clamped) {
       onReaderChange({ ...readerState, zoom: clamped });
     }
   }, [
-    effectiveZoomLimits.zoomMin,
-    effectiveZoomLimits.zoomMax,
+    limits.zoomMin,
+    limits.zoomMax,
     reading,
     readerState.zoom,
     selectedArrived,

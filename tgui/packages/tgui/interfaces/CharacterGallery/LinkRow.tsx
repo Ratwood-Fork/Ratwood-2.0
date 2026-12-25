@@ -28,7 +28,7 @@ export const SourceSwitch = (props: {
 }) => {
   const { act, isBusy } = useGalleryBackend();
   const { form, image, label, keepMargin } = props;
-  const source = form.alternates?.[image];
+  const source = form.alternates[image];
   if (!source) {
     return null;
   }

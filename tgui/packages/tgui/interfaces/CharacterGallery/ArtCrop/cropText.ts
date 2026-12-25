@@ -10,9 +10,10 @@ import {
   tallLockChoice,
 } from '../../common/artViewSettings';
 import {
+  FRAME_MARGIN,
   PICTURE_TOO_NARROW_TEXT,
   pictureTooThin,
-  TILTED_CARD_MARGIN,
+  TILT_MARGIN,
 } from '../../common/cardLayout';
 import type { usePictureSize } from '../../common/pictureSize';
 
@@ -67,7 +68,7 @@ export const tooThinText = (
     pictureTooThin(
       cropAspect(size[0] / size[1], crop),
       ART_AREA,
-      TILTED_CARD_MARGIN,
+      FRAME_MARGIN + TILT_MARGIN,
     );
   if (thinForCard && view === 'whole') {
     return crop ? TOO_THIN_TEXT : UNFRAMED_TOO_THIN_TEXT;

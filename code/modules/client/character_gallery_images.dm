@@ -247,7 +247,7 @@
 		.["lock"] = defaults["lock"]
 	.["card_background"] = sanitize_card_background(defaults["card_background"])
 
-/// Returns an independent defaults record for the character or gnoll editor
+/// Returns a new list on each call, which callers may change
 /proc/gallery_artwork_defaults(datum/owner)
 	return sanitize_artwork_defaults(owner ? owner.vars["artwork_defaults"] : null)
 
@@ -337,6 +337,14 @@
 	owner.vars["[field]_size"] = size
 	owner.vars[field] = link ? ooc_extra_img_markup(link, size) : null
 
+/// Clears the sources, card materials, view settings, artwork defaults and blocked links a form keeps beside its links
+/proc/clear_gallery_sources(datum/owner)
+	owner.vars["gallery_alternates"] = list()
+	owner.vars["card_backgrounds"] = list()
+	owner.vars["art_view_settings"] = list()
+	owner.vars["artwork_defaults"] = null
+	owner.vars["blocked_links"] = list()
+
 /proc/load_gallery_images(savefile/S, datum/owner, prefix)
 	var/list/saved = read_gallery_images(S, prefix)
 	var/list/blocked = saved["blocked"]
@@ -390,20 +398,16 @@
 	frame = sanitize_gallery_frame(frame)
 	S["[prefix]gallery_alternates"] >> value
 	attach_gallery_sources(rows, value, blocked)
-	S["[prefix]card_backgrounds"] >> value
-	var/list/backgrounds = islist(value) ? value : list()
+	var/saved_backgrounds
+	S["[prefix]card_backgrounds"] >> saved_backgrounds
+	var/saved_view_settings
+	S["[prefix]art_view_settings"] >> saved_view_settings
 	for(var/image in rows)
 		if(!is_gallery_art_slot(image))
 			continue
 		var/list/row = rows[image]
-		row["background"] = read_card_background(backgrounds, image, row["link"])
-	S["[prefix]art_view_settings"] >> value
-	var/list/view_settings = islist(value) ? value : list()
-	for(var/image in rows)
-		if(!is_gallery_art_slot(image))
-			continue
-		var/list/row = rows[image]
-		row["view_settings"] = read_art_view_settings(view_settings, image, row["link"])
+		row["background"] = read_card_background(saved_backgrounds, image, row["link"])
+		row["view_settings"] = read_art_view_settings(saved_view_settings, image, row["link"])
 
 	var/extra_size
 	S["[prefix]ooc_extra_img_size"] >> extra_size
@@ -471,11 +475,9 @@
 /// Also writes the extra markup, which a build reading the save back still needs
 /proc/save_gallery_images(savefile/S, datum/owner, prefix)
 	sync_gallery_alternates(owner)
-	for(var/field in gallery_value_fields())
-		WRITE_FILE(S["[prefix][field]"], owner.vars[field])
 	// Left out of gallery_value_fields(), since the fingerprint covers markup through its link and sources and materials in slot order
 	var/static/list/save_only_fields = list("ooc_extra_img", "nsfw_ooc_extra_img", "gallery_alternates", "card_backgrounds", "art_view_settings")
-	for(var/field in save_only_fields)
+	for(var/field in gallery_value_fields() + save_only_fields)
 		WRITE_FILE(S["[prefix][field]"], owner.vars[field])
 	WRITE_FILE(S["[prefix]artwork_defaults"], gallery_artwork_defaults(owner))
 
@@ -537,7 +539,6 @@
 	owner.vars["headshot_y"] = frame[GALLERY_FRAME_Y]
 	owner.vars["headshot_framed"] = frame[GALLERY_FRAME_FRAMED]
 
-/// Gives an owner's headshot the unframed defaults
 /proc/reset_gallery_frame(datum/owner)
 	set_gallery_frame(owner, sanitize_gallery_frame(null))
 
@@ -569,9 +570,3 @@
 	if(is_gallery_backdrop(backdrop))
 		return backdrop
 	return GALLERY_BACKDROP_TAVERN
-
-/proc/sanitize_gallery_backdrop_toggle(value)
-	// A missing key reads as null, which is not FALSE under == and so stays on
-	if(value == FALSE || value == "" || value == GALLERY_BACKDROP_NONE)
-		return FALSE
-	return TRUE

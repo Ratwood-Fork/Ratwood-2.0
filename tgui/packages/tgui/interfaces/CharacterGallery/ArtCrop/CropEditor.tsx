@@ -2,7 +2,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -24,6 +23,7 @@ import {
   readerSideLimit,
   readingBox,
 } from '../../ExamineGallery/Reader/readingGeometry';
+import { useClientSize } from '../../ExamineGallery/Reader/useElementSize';
 import {
   ARROW_DIRECTIONS,
   nudgePixels,
@@ -45,7 +45,7 @@ import {
 } from './cropGeometry';
 import { CropStage } from './CropStage';
 import { framingNote, framingStatus, tooThinText } from './cropText';
-import { type CropSliderStart, CropZoomSlider } from './CropZoomSlider';
+import { CropZoomSlider } from './CropZoomSlider';
 import { EditorMagnifier } from './EditorMagnifier';
 import { FramingHelp } from './FramingHelp';
 import { useCropDrag } from './useCropDrag';
@@ -203,31 +203,16 @@ export const CropEditor = (props: {
   const picture = usePictureSize(url, undefined, undefined, true);
   const size = picture.drawable ? picture.size : null;
   const stageRef = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<Area>({ width: 0, height: 0 });
+  const stage = useClientSize(stageRef, true);
   const [editorView, setEditorView] = useState<EditorView>({
     zoom: 1,
     x: 0.5,
     y: 0.5,
   });
   const [active, setActive] = useState(false);
-  // The crop when a slider drag began, so dragging back returns the box to where it was
-  const sliderBase = useRef<CropSliderStart | null>(null);
   // Warning: DragSlider holds a released value until the same value comes back, so the slider remounts on the next box change to drop it. Dropping it inside DragSlider instead makes quick presses on server sliders repeat a step
   const sliderReleased = useRef(false);
   const [sliderKey, setSliderKey] = useState(0);
-
-  useEffect(() => {
-    const element = stageRef.current;
-    if (!element) {
-      return;
-    }
-    const measure = () =>
-      setStage({ width: element.clientWidth, height: element.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
 
   const scrolling = view === 'scroll';
   const [sideLimit, setSideLimit] = useState<number>();
@@ -378,7 +363,6 @@ export const CropEditor = (props: {
             shown={box}
             crop={crop}
             scrolling={scrolling}
-            sliderBase={sliderBase}
             sliderReleased={sliderReleased}
             sliderKey={sliderKey}
             onChange={(next) => {

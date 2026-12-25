@@ -7,7 +7,6 @@ import { ArtViewControls } from '../ArtViewControls';
 import { CardBackgroundDropdown } from '../CardBackgroundControl';
 import type { useCopyUrl } from '../clipboard';
 import { Thumbnail } from '../Thumbnail';
-import { useMediaStatus } from '../useMediaStatus';
 import { ROW_NAMES, type SourceDraft } from './useSourceDrafts';
 
 export const ALTERNATE_TOOLTIP = 'A backup link you can swap to.';
@@ -38,8 +37,8 @@ export const SourceRow = (props: {
     view,
     setView,
     scrollingOnly,
+    picture,
   } = props.source;
-  const media = useMediaStatus(isArt ? previewUrl : null, true);
   const label = index === 0 ? 'Current Image URL' : 'Alternate Image URL';
   const heading = (
     <div className="CharacterGallery__sourceHeading">
@@ -97,7 +96,6 @@ export const SourceRow = (props: {
           background={background}
           view={view}
           artworkLimits
-          onSize={media.handleLoad}
         />
         <div className="CharacterGallery__artUrl">
           <label>
@@ -106,9 +104,9 @@ export const SourceRow = (props: {
           </label>
           {copy}
         </div>
-        {!!media.limitText && (
+        {!!picture.limitText && (
           <div role="status">
-            <Box color="bad">{media.limitText}</Box>
+            <Box color="bad">{picture.limitText}</Box>
           </div>
         )}
         <ArtViewControls

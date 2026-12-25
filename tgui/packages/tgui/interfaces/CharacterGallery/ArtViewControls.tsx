@@ -18,20 +18,14 @@ import { GallerySelect } from './GallerySelect';
 const FRAMING_HELP =
   'Viewers first see the part of the picture inside your framing box.';
 
-const VIEW_OPTIONS = Object.entries(ART_VIEW_LABELS).map(([value, label]) => ({
-  value,
-  label,
-}));
+const optionsOf = (labels: Record<string, string>) =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }));
 
-const LOCK_OPTIONS = Object.entries(ART_LOCK_LABELS).map(([value, label]) => ({
-  value,
-  label,
-}));
-
-const TALL_LOCK_OPTIONS = (['none', 'zoom'] as const).map((value) => ({
-  value,
-  label: ART_LOCK_LABELS[value],
-}));
+const VIEW_OPTIONS = optionsOf(ART_VIEW_LABELS);
+const LOCK_OPTIONS = optionsOf(ART_LOCK_LABELS);
+const TALL_LOCK_OPTIONS = LOCK_OPTIONS.filter(
+  (option) => option.value === 'none' || option.value === 'zoom',
+);
 
 /** The opening view, any saved framing, and the lock, each with a help tooltip. */
 export const ArtViewSummary = (props: {

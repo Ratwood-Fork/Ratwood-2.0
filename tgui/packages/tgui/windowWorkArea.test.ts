@@ -8,37 +8,13 @@ import {
 } from './windowWorkArea';
 
 describe('popup work area', () => {
-  test('recovers stretched and fullscreen legacy popups and preserves manual sizes', () => {
-    const restoredSize = (size: WindowBounds['size'], version?: number) =>
-      popupWindowSize(
-        {
-          popupBoundsVersion: version,
-          popupBounds: { pos: [12, 11], size },
-          size: [900, 520],
-        },
-        [760, 520],
-        [16, 39],
-        {
-          origin: [0, 0],
-          size: [1540, 860],
-        },
-      ).size;
-    expect(restoredSize([1470, 420])).toEqual([776, 559]);
-    expect(restoredSize([1540, 860])).toEqual([776, 559]);
-    expect(restoredSize([832, 612])).toEqual([832, 612]);
-    expect(restoredSize([1470, 420], 1)).toEqual([1470, 420]);
-    expect(restoredSize([1540, 860], 1)).toEqual([1540, 860]);
-  });
-
-  test('uses the next draft height until a player resizes the popup', () => {
+  test('scales an automatic popup to the preferred size and keeps a size the player chose', () => {
     const oldBounds: WindowBounds = { pos: [23, 31], size: [776, 559] };
     const restore = (automatic: boolean) =>
       popupWindowSize(
         {
           popupBounds: oldBounds,
-          popupBoundsVersion: 1,
           popupAutomaticSize: automatic,
-          size: [760, 520],
         },
         [760, 425],
         [16, 39],

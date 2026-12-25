@@ -79,7 +79,7 @@ export const useSettled = () => {
     cancel();
     if (send) {
       pendingChanges.nextSeq =
-        Math.max(pendingChanges.nextSeq, data.edit_seq ?? 0) + 1;
+        Math.max(pendingChanges.nextSeq, data.edit_seq) + 1;
       pendingChanges.lastSent = pendingChanges.nextSeq;
       send(pendingChanges.nextSeq);
       pendingChanges.changed();

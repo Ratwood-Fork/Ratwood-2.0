@@ -21,10 +21,7 @@
 	if(!url_editor || url_editor["generation"] != prefs.character_gallery_generation || params["editor_id"] != url_editor["id"] || !is_gallery_art_slot(url_editor["image"]))
 		return FALSE
 	if(action == "set_artwork_preview_placement")
-		if(!prefs.change_gallery_artwork_preview_layout(params["value"]))
-			return FALSE
-		SStgui.update_uis(user.client?.toggles_menu)
-		return TRUE
+		return prefs.change_gallery_artwork_preview_layout(params["value"])
 	if(prefs.gallery_artwork_preview_layout != "popup")
 		return FALSE
 	switch(action)
@@ -79,10 +76,12 @@
 		qdel(ui)
 		qdel(preview)
 		return FALSE
+	// A window this open created shows blank at the default spot until its page loads and hides it
+	winset(user.client, ui.window.id, "is-visible=false")
 	artwork_preview = preview
 	return TRUE
 
-/// Gives opening links the same legacy allowance as the inline preview.
+/// Whether the popup preview may show a link. A link the editor opened with passes, as it does in the inline preview
 /datum/character_gallery/proc/artwork_preview_link_allowed(mob/user, url)
 	if(url == url_editor["main"] || url == url_editor["alternate"])
 		return TRUE
@@ -207,33 +206,32 @@
 	if(main == url_editor["main"] && alternate == (url_editor["alternate"] || "") && active_alternate == url_editor["active_alternate"] && !backgrounds_changed && !settings_changed)
 		close_url_editor()
 		return TRUE
-	var/list/active_frame
-	var/list/inactive_frame
+	var/active_index = active_alternate ? 2 : 1
+	var/inactive_index = active_alternate ? 1 : 2
+	var/list/frames
 	// Read before write_image() replaces the headshot and resets its framing
 	if(image == "headshot")
-		var/list/frames = resolve_headshot_frames(form, main, alternate, promote_alternate)
-		active_frame = active_alternate ? frames[2] : frames[1]
-		inactive_frame = active_alternate ? frames[1] : frames[2]
+		frames = resolve_headshot_frames(form, main, alternate, promote_alternate)
 	var/active = active_alternate ? alternate : main
 	var/inactive = active_alternate ? main : alternate
 	remember_image(form, image, active)
 	write_image(form, image, active)
 	if(backgrounds)
-		set_gallery_card_background(image_owner(form), image, active, backgrounds[active_alternate ? 2 : 1])
+		set_gallery_card_background(image_owner(form), image, active, backgrounds[active_index])
 	if(settings)
-		set_gallery_art_view_settings(image_owner(form), image, active, settings[active_alternate ? 2 : 1])
-	if(active_frame)
-		set_framing(form, active_frame)
+		set_gallery_art_view_settings(image_owner(form), image, active, settings[active_index])
+	if(frames)
+		set_framing(form, frames[active_index])
 	var/list/alternates = get_alternates(form)
 	alternates -= image
 	if(length(alternate))
 		var/list/source = list("current_url" = active, "inactive_url" = inactive, "active_alternate" = active_alternate)
-		if(inactive_frame)
-			source["framing"] = inactive_frame
+		if(frames)
+			source["framing"] = frames[inactive_index]
 		if(backgrounds)
-			source["card_background"] = backgrounds[active_alternate ? 1 : 2]
+			source["card_background"] = backgrounds[inactive_index]
 		if(settings)
-			source["view_settings"] = settings[active_alternate ? 1 : 2]
+			source["view_settings"] = settings[inactive_index]
 		alternates[image] = source
 	var/materials = ""
 	if(backgrounds)

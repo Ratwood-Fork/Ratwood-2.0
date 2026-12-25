@@ -48,7 +48,6 @@ import {
 import { SealNumbers } from './Thumbs/SealNumbers';
 import { openCanvasContext } from './Thumbs/StillThumb';
 import { ThumbStrip } from './Thumbs/ThumbStrip';
-import { useThumbWheel } from './Thumbs/useThumbWheel';
 import type { ControlsPanel } from './Tray/TrayControls';
 import { ViewControls } from './Tray/ViewControls';
 import { useArrowNavigation } from './useArrowNavigation';
@@ -60,7 +59,9 @@ import { useSettleAnimations } from './useSettleAnimations';
 
 const Gallery = (props: {
   images: string[];
-  backgrounds: string[];
+  /** The view settings and card backgrounds by art slot */
+  settings: Record<string, ArtViewSettings> | undefined;
+  backgrounds: Record<string, string> | undefined;
   backdrop: Backdrop;
   figures: BackdropFigure[];
   face: FigureFace;
@@ -68,7 +69,6 @@ const Gallery = (props: {
   modes: ReactNode;
   galleryTabRef: RefObject<HTMLDivElement | null>;
   session: GallerySession;
-  settings: (ArtViewSettings | undefined)[];
   nsfw: boolean;
   controlsPinned: boolean;
   onControlsPinned: (pinned: boolean) => void;
@@ -77,7 +77,6 @@ const Gallery = (props: {
 }) => {
   const {
     images,
-    backgrounds,
     backdrop,
     figures,
     face,
@@ -85,7 +84,6 @@ const Gallery = (props: {
     modes,
     galleryTabRef,
     session,
-    settings,
     nsfw,
   } = props;
   const { plain } = effects;
@@ -101,10 +99,15 @@ const Gallery = (props: {
   const [zoomMin, setZoomMin] = useState(1);
   const controlsRef = useRef<PictureControls | null>(null);
   const pictures = usePictures(images, selected);
+  const slotAt = (index: number) => artSlot(nsfw, index + 1);
+  const settings = images.map((_, index) => props.settings?.[slotAt(index)]);
+  const backgrounds = images.map(
+    (_, index) => props.backgrounds?.[slotAt(index)] ?? CARD_DEFAULT,
+  );
   const entryAt = (index: number) =>
     readingEntry(
       session,
-      artSlot(nsfw, index + 1),
+      slotAt(index),
       images[index],
       settings[index],
       backgrounds[index] ?? CARD_DEFAULT,
@@ -143,7 +146,6 @@ const Gallery = (props: {
     };
     const cut = reading || isReading(next.state);
     setMove({ change: cut ? 'cut' : change, direction, from: selected });
-    session.selected = index;
     setPicked(index);
     setPanel(null);
     sounds.playChange(cut ? 'fade' : change);
@@ -192,14 +194,14 @@ const Gallery = (props: {
     step,
   });
   useSettleAnimations(rootRef);
-  useGalleryWheel(rootRef, controlsRef);
-  const onWheel = useThumbWheel(step);
+  useGalleryWheel(rootRef, controlsRef, step);
+  const owners = images.map((_, index) => entryAt(index).owner);
 
   const picture = (
     <MainPicture
       images={images}
       backgrounds={backgrounds}
-      crops={settings.map((setting) => setting?.crop)}
+      crops={owners.map((owner) => owner.crop)}
       selected={selected}
       pictures={pictures}
       move={move}
@@ -213,7 +215,7 @@ const Gallery = (props: {
       onAdvance={count > 1 ? () => step(1, clickChange) : undefined}
       readerState={entry.state}
       owner={entry.owner}
-      sourceKey={`${artSlot(nsfw, selected + 1)}:${entry.signature}`}
+      sourceKey={`${slotAt(selected)}:${entry.signature}`}
       controlsRef={controlsRef}
       menuOpen={menuOpen}
       onReaderChange={changeReader}
@@ -271,7 +273,7 @@ const Gallery = (props: {
         count > 1 ? (
           <ThumbStrip
             images={images}
-            settings={images.map((_, index) => entryAt(index).owner)}
+            settings={owners}
             backgrounds={backgrounds}
             selected={selected}
             pictures={pictures}
@@ -288,7 +290,6 @@ const Gallery = (props: {
     <div
       ref={rootRef}
       className={classes(['ExamineGallery', plain && 'ExamineGallery--plain'])}
-      onWheel={onWheel}
     >
       {picture}
       {controls}
@@ -356,20 +357,14 @@ export const ArtworkPreview = (props: {
   const effects = galleryEffects(props.gallery);
   const images = [...props.images];
   images[index] = props.url;
-  const slots = images.map((_, position) => artSlot(nsfw, position + 1));
+  const slot = artSlot(nsfw, index + 1);
   return (
     <div inert>
       <ArtworkViewport area={props.area}>
         <Gallery
           images={images}
-          settings={slots.map((slot, position) =>
-            position === index ? props.view : props.settings?.[slot],
-          )}
-          backgrounds={slots.map((slot, position) =>
-            position === index
-              ? props.background
-              : (props.backgrounds?.[slot] ?? CARD_DEFAULT),
-          )}
+          settings={{ ...props.settings, [slot]: props.view }}
+          backgrounds={{ ...props.backgrounds, [slot]: props.background }}
           backdrop={shownBackdrop(effects.backdrop, props.backdrop)}
           figures={[]}
           face={face}
@@ -439,12 +434,6 @@ const useViewerPreference = (
   ] as const;
 };
 
-const slotSettings = (data: ExaminePanelData, nsfw: boolean, index: number) =>
-  data.art_view_settings?.[artSlot(nsfw, index + 1)];
-
-const slotBackground = (data: ExaminePanelData, nsfw: boolean, index: number) =>
-  data.card_backgrounds?.[artSlot(nsfw, index + 1)] ?? CARD_DEFAULT;
-
 export const ImageGalleryPage = (props: {
   data: ExaminePanelData;
   session: GallerySession;
@@ -486,8 +475,8 @@ export const ImageGalleryPage = (props: {
       session,
       slot,
       nextImages[0],
-      slotSettings(data, category === 'NSFW', 0),
-      slotBackground(data, category === 'NSFW', 0),
+      data.art_view_settings?.[slot],
+      data.card_backgrounds?.[slot] ?? CARD_DEFAULT,
     );
     first.state = resetReader(first.owner);
     setGalleryMode(category);
@@ -511,8 +500,8 @@ export const ImageGalleryPage = (props: {
       onControlsPinned={changeControlsPinned}
       showMouseControls={showMouseControls}
       onShowMouseControls={changeShowMouseControls}
-      settings={images.map((_, index) => slotSettings(data, nsfw, index))}
-      backgrounds={images.map((_, index) => slotBackground(data, nsfw, index))}
+      settings={data.art_view_settings}
+      backgrounds={data.card_backgrounds}
       backdrop={backdrop}
       figures={effects.eggs ? shownFigures(backdrop, gallery_figures) : []}
       face={face}

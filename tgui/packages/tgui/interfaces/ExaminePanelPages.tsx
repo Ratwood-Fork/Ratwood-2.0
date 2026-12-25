@@ -1,18 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Box, Button, Section, Stack } from 'tgui-core/components';
 
-import { resolveAsset } from '../assets';
 import { useBackend } from '../backend';
 import {
+  CappedPicture,
   HEADSHOT_PANEL_SIZE,
   HeadshotFrame,
-  PictureTooLarge,
 } from './common/HeadshotFrame';
-import {
-  guardPictures,
-  holdPictures,
-  usePictureSize,
-} from './common/pictureSize';
+import { guardPictures, holdPictures } from './common/pictureSize';
 import { ExaminePanelData } from './ExaminePanelData';
 
 type FlavorTextPageProps = {
@@ -58,32 +53,25 @@ const EmButtons = (props: {
  * fitted inside it with objectFit contain. Without the wrapper a tall picture pushes OOC Notes down the column and
  * a flat one leaves the box shorter than the Framed button, which then hangs over OOC Notes
  */
-const OriginalHeadshot = (props: { src: string }) => {
-  const { src } = props;
-  const picture = usePictureSize(src);
-  return (
-    <div
+const OriginalHeadshot = (props: { src: string }) => (
+  <div
+    style={{
+      width: '100%',
+      maxHeight: `${HEADSHOT_PANEL_SIZE}px`,
+      aspectRatio: '1',
+    }}
+  >
+    <CappedPicture
+      src={props.src}
       style={{
+        display: 'block',
         width: '100%',
-        maxHeight: `${HEADSHOT_PANEL_SIZE}px`,
-        aspectRatio: '1',
+        height: '100%',
+        objectFit: 'contain',
       }}
-    >
-      {picture.tooLarge && <PictureTooLarge size={picture.size} />}
-      {picture.drawable && (
-        <img
-          src={resolveAsset(src)}
-          style={{
-            display: 'block',
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-          }}
-        />
-      )}
-    </div>
-  );
-};
+    />
+  </div>
+);
 
 const OocExtra = (props: { html: string }) => {
   const { html } = props;

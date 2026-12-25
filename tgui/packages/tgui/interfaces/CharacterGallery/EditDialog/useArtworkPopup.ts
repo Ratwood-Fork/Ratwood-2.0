@@ -42,7 +42,11 @@ export const useArtworkPopup = (
     clearTimeout(timer.current);
     timer.current = setTimeout(() => sendLatest.current(), DRAFT_UPDATE_MS);
   };
+  // Listens only while the Pop-up is open, and forgets a held button and a waiting update as it closes
   useEffect(() => {
+    if (!open) {
+      return;
+    }
     const press = () => {
       held.current = true;
     };
@@ -57,9 +61,10 @@ export const useArtworkPopup = (
       window.removeEventListener('pointerdown', press, true);
       window.removeEventListener('pointerup', release, true);
       window.removeEventListener('pointercancel', release, true);
+      held.current = false;
       clearTimeout(timer.current);
     };
-  }, []);
+  }, [open]);
   useEffect(() => {
     if (open && lastSent.current !== fingerprint) schedule();
   }, [open, busy, fingerprint]);

@@ -39,7 +39,7 @@ const fittedShape = (aspect: number) => ({
   height: `${Math.min(1, 1 / aspect) * 100}%`,
 });
 
-/** Shows a picture as viewers first see it when given its view settings, cut to the crop of Card and Set by Owner */
+/** Shows a picture as viewers first see it when given its view settings, cut to its framing box or to the part Scrolling opens on */
 export const Thumbnail = (props: {
   label: string;
   url: string | null;
@@ -74,7 +74,7 @@ export const Thumbnail = (props: {
   const opening = artworkLimits
     ? shownArtView(view ?? DEFAULT_ART_VIEW, shape)
     : view;
-  const crop = viewCrop(opening?.opening_view ?? 'whole', opening, aspect);
+  const crop = viewCrop(opening, aspect);
   const shown = fittedShape(cropAspect(aspect, crop));
   return (
     <Box

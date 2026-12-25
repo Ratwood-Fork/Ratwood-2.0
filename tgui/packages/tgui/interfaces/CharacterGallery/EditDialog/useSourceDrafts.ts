@@ -34,6 +34,8 @@ export type SourceDraft = {
   /** Sets the framing box of the link the row holds now */
   setCrop: (crop: ArtCrop | undefined) => void;
   previewUrl: string | null;
+  /** previewUrl's picture size read under the artwork limits, for the row's limit text */
+  picture: ReturnType<typeof usePictureSize>;
 };
 
 export type SourceDrafts = { main: SourceDraft; alternate: SourceDraft };
@@ -71,7 +73,8 @@ const useSourceDraft = (
   }, [candidate, saved]);
   const previewUrl =
     link === saved ? saved : candidate === loadedLink ? candidate : null;
-  const { size } = usePictureSize(previewUrl);
+  const picture = usePictureSize(previewUrl, undefined, undefined, true);
+  const { size } = picture;
   const scrollingOnly = !!size && opensOnlyInScrolling(...size);
   // The chosen view is kept underneath, so a link to a picture of another shape gets it back
   const view: ArtViewSettings = {
@@ -96,6 +99,7 @@ const useSourceDraft = (
     setView,
     setCrop,
     previewUrl,
+    picture,
   };
 };
 

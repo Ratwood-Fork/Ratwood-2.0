@@ -34,7 +34,7 @@
 	S["gallery_plain"]	>> gallery_plain
 	gallery_plain = sanitize_integer(gallery_plain, FALSE, TRUE, FALSE)
 	S["gallery_backdrop"]	>> gallery_backdrop
-	gallery_backdrop = sanitize_gallery_backdrop_toggle(gallery_backdrop)
+	gallery_backdrop = sanitize_integer(gallery_backdrop, FALSE, TRUE, TRUE)
 	S["gallery_card_deal"]	>> gallery_card_deal
 	gallery_card_deal = sanitize_integer(gallery_card_deal, FALSE, TRUE, TRUE)
 	S["gallery_image_sounds"]	>> gallery_image_sounds
@@ -47,11 +47,6 @@
 	gallery_easter_eggs = sanitize_integer(gallery_easter_eggs, FALSE, TRUE, TRUE)
 	var/saved_preview_layout
 	S["gallery_artwork_preview_layout"] >> saved_preview_layout
-	if(isnull(saved_preview_layout))
-		var/legacy_preview_bottom
-		S["gallery_artwork_preview_bottom"] >> legacy_preview_bottom
-		if(legacy_preview_bottom == FALSE)
-			saved_preview_layout = "side"
 	if(!set_gallery_artwork_preview_layout(saved_preview_layout))
 		gallery_artwork_preview_layout = initial(gallery_artwork_preview_layout)
 
@@ -111,11 +106,7 @@
 	saved_character_gallery = null
 	saved_gnoll_gallery = null
 	if(istype(gnoll_prefs))
-		gnoll_prefs.gallery_alternates = list()
-		gnoll_prefs.card_backgrounds = list()
-		gnoll_prefs.art_view_settings = list()
-		gnoll_prefs.artwork_defaults = null
-		gnoll_prefs.blocked_links = list()
+		clear_gallery_sources(gnoll_prefs)
 
 /**
  * Moves the load generation on and clears what the character form keeps beside its links
@@ -126,11 +117,7 @@
  */
 /datum/preferences/proc/reset_gallery_links()
 	character_gallery_generation++
-	gallery_alternates = list()
-	card_backgrounds = list()
-	art_view_settings = list()
-	artwork_defaults = null
-	blocked_links = list()
+	clear_gallery_sources(src)
 
 /datum/preferences/proc/finish_gallery_load(gnoll_loaded)
 	gallery_changed()

@@ -1,9 +1,11 @@
+import type { ImgHTMLAttributes } from 'react';
+
 import { resolveAsset } from '../../assets';
 import { pictureSizeLimitText, usePictureSize } from './pictureSize';
 
 export const HEADSHOT_PANEL_SIZE = 350;
 
-export const PictureTooLarge = (props: { size: [number, number] | null }) => (
+const PictureTooLarge = (props: { size: [number, number] | null }) => (
   <div
     style={{
       display: 'flex',
@@ -20,6 +22,26 @@ export const PictureTooLarge = (props: { size: [number, number] | null }) => (
     {props.size && pictureSizeLimitText(...props.size)}
   </div>
 );
+
+/** A picture drawn once its size is read, with the pixel cap's note in its place when it is over the cap */
+export const CappedPicture = (
+  props: Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'onError'> & {
+    src: string;
+    onSize?: (width: number, height: number) => void;
+    onError?: () => void;
+  },
+) => {
+  const { src, onSize, onError, ...image } = props;
+  const picture = usePictureSize(src, onSize, onError);
+  if (picture.tooLarge) {
+    return <PictureTooLarge size={picture.size} />;
+  }
+  return (
+    picture.drawable && (
+      <img src={resolveAsset(src)} onError={onError} {...image} />
+    )
+  );
+};
 
 type HeadshotFrameProps = {
   src: string;
@@ -44,25 +66,22 @@ type HeadshotFrameProps = {
  */
 export const HeadshotFrame = (props: HeadshotFrameProps) => {
   const { src, zoom, x, y, onSize, onError } = props;
-  const picture = usePictureSize(src, onSize, onError);
   return (
     <div style={{ width: '100%', aspectRatio: '1', overflow: 'hidden' }}>
-      {picture.tooLarge && <PictureTooLarge size={picture.size} />}
-      {picture.drawable && (
-        <img
-          src={resolveAsset(src)}
-          onError={onError}
-          style={{
-            display: 'block',
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: `${x}% ${y}%`,
-            transform: `scale(${zoom / 100})`,
-            transformOrigin: `${x}% ${y}%`,
-          }}
-        />
-      )}
+      <CappedPicture
+        src={src}
+        onSize={onSize}
+        onError={onError}
+        style={{
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: `${x}% ${y}%`,
+          transform: `scale(${zoom / 100})`,
+          transformOrigin: `${x}% ${y}%`,
+        }}
+      />
     </div>
   );
 };

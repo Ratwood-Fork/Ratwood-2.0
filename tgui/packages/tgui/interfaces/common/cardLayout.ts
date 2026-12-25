@@ -18,8 +18,6 @@ export const FRAME_MARGIN = 18;
 /** Extra room around the picture while the tilt is on, so a wide picture's near edge and rail stay inside the panel at the full lean, as a 936 px wide picture leaning 7 degrees grows about 4.2% at its near edge. Sized with $rail-thickness in ExamineGallery.scss */
 export const TILT_MARGIN = 14;
 
-export const TILTED_CARD_MARGIN = FRAME_MARGIN + TILT_MARGIN;
-
 export const PICTURE_TOO_NARROW_TEXT = 'This picture is too narrow to show.';
 
 /** An area with no room for PICTURE_SIDE_MIN at all, as before it is measured, never makes a picture too thin. */

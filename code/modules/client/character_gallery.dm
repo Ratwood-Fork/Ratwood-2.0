@@ -230,11 +230,11 @@
 	var/static/list/any_revision_actions = list("select_form", "preview", "save", "set_frame_chat", "set_backdrop", "save_urls", "cancel_urls")
 	if(!(action in any_revision_actions) && params["revision"] != form_revisions[form])
 		return TRUE
-	if(action == "set_artwork_defaults")
-		return set_artwork_defaults(params["form"], params["changes"])
-	if(action == "apply_artwork_settings")
+	if(action == "set_artwork_defaults" || action == "apply_artwork_settings")
 		if(!(params["form"] in list(GALLERY_FORM_CHARACTER, GALLERY_FORM_GNOLL)) || !valid_artwork_changes(params["changes"]))
 			return FALSE
+	if(action == "set_artwork_defaults")
+		return set_artwork_defaults(form, params["changes"])
 	if(sync_gallery_alternates(image_owner(form)))
 		prefs.gallery_changed()
 	var/nsfw = !!params["nsfw"]
@@ -361,9 +361,9 @@
 				return FALSE
 	return TRUE
 
-/// Saves a settings patch for future artwork sources on this form
+/// Saves a settings patch for future artwork sources on this form. Callers check the form, and the patch with valid_artwork_changes(), first
 /datum/character_gallery/proc/set_artwork_defaults(form, list/changes)
-	if(!(form in list(GALLERY_FORM_CHARACTER, GALLERY_FORM_GNOLL)) || !valid_artwork_changes(changes) || !length(changes))
+	if(!length(changes))
 		return FALSE
 	var/datum/owner = image_owner(form)
 	var/list/defaults = gallery_artwork_defaults(owner)
@@ -431,7 +431,7 @@
  * Applies an Artwork Settings patch to one source of an art row, returning its card background
  *
  * Writes the patch's opening view and lock into view_settings in place. Returns the patch's card background
- * when it sets one, or else the background given. A row and its inactive source both go through here
+ * when it sets one, or else the background given
  */
 /datum/character_gallery/proc/patch_art_settings(list/view_settings, background, list/changes)
 	if("opening_view" in changes)

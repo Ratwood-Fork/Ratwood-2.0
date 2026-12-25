@@ -16,15 +16,9 @@ import {
 } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
-import { ART_VIEW_LABELS } from '../../common/artViewSettings';
 import { artIndex } from '../../common/gallerySlots';
 import { layoutScale } from '../../common/layoutScale';
-import {
-  ARTWORK_RATIO_TALL_MAX,
-  PICTURE_PIXELS_MAX,
-  PICTURE_RATIO_TALL_MAX,
-  PICTURE_RATIO_WIDE_MAX,
-} from '../../common/pictureSize';
+import { artworkLimitsSentence } from '../../common/pictureSize';
 import { shownBackdrop } from '../../ExamineGallery/Backdrop/backdrops';
 import { galleryEffects } from '../../ExamineGallery/effects';
 import {
@@ -106,6 +100,13 @@ export const UrlEditor = (props: {
   useEffect(() => {
     if (!sideMode) closeSide();
   }, [sideMode]);
+  const previewOn = sideMode ? !!side?.open : popup.open;
+  // Side Preview was asked for with no room beside the window
+  const [noRoom, setNoRoom] = useState(false);
+  useEffect(() => setNoRoom(false), [placement]);
+  useEffect(() => {
+    if (previewOn) setNoRoom(false);
+  }, [previewOn]);
   // Read while rendering, as the window behind goes inert and drops its focus before effects run
   const previousFocus = useRef(document.activeElement as HTMLElement | null);
   useEffect(() => () => previousFocus.current?.focus(), []);
@@ -172,6 +173,11 @@ export const UrlEditor = (props: {
     const room = (await growableWidth()) / toScreen;
     const growth =
       sidePreviewWidth(viewer, room, layer.offsetHeight) * toScreen;
+    // A maximized window or one as wide as its screen leaves no room, and the player picks what to do
+    if (growth <= 0) {
+      setNoRoom(true);
+      return;
+    }
     if (
       shownBackdrop(galleryEffects(data.gallery).backdrop, backdrop).kind ===
       'scene'
@@ -185,7 +191,6 @@ export const UrlEditor = (props: {
       growth,
     });
   };
-  const previewOn = sideMode ? !!side?.open : popup.open;
   const togglePreview = () => {
     if (!sideMode) {
       popup.toggle();
@@ -263,8 +268,7 @@ export const UrlEditor = (props: {
     <Box color="label" mb={1}>
       Direct HTTPS links from {data.link_hosts}.{' '}
       {extensionList(editor.extensions)}
-      {isArt &&
-        ` Artwork can be up to ${PICTURE_PIXELS_MAX / 1_000_000} MP, 1:${ARTWORK_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide. Past 1:${PICTURE_RATIO_TALL_MAX} tall it opens in ${ART_VIEW_LABELS.scroll} only.`}
+      {isArt && ` ${artworkLimitsSentence(true)}`}
     </Box>
   );
   // Sits in the alternate's row, which would otherwise take the framing column on press or focus
@@ -309,6 +313,14 @@ export const UrlEditor = (props: {
         )}
       </div>
       {actions}
+      {/* Under the actions, so it never moves them */}
+      {noRoom && (
+        <div className="CharacterGallery__framingNotes" role="status">
+          <p className="CharacterGallery__framingNote">
+            No room beside the window. Restore the window or use Pop-up.
+          </p>
+        </div>
+      )}
     </div>
   );
   return (

@@ -5,8 +5,8 @@ import { classes } from 'tgui-core/react';
 import {
   ART_VIEW_LABELS,
   type ArtViewSettings,
-  viewLocked,
-  zoomLocked,
+  locksView,
+  locksZoom,
 } from '../../common/artViewSettings';
 import { isReading, type ReaderState } from '../Reader/readingState';
 import { GalleryMouseIcon, HintGroup } from './MouseHints';
@@ -52,8 +52,8 @@ export const ViewControls = (props: {
   const helpTitleId = `${helpId}-title`;
   const viewLabel = ART_VIEW_LABELS[props.state.view];
   const reading = isReading(props.state);
-  const lockedView = viewLocked(props.owner);
-  const lockedZoom = zoomLocked(props.owner);
+  const lockedView = locksView(props.owner.lock);
+  const lockedZoom = locksZoom(props.owner.lock);
   const canAdvance = props.imageCount > 1;
   const canPan = reading && props.imageCount > 0;
   const canZoom = !lockedZoom && props.imageCount > 0;

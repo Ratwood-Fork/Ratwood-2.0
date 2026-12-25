@@ -7,7 +7,7 @@ import {
   type ArtCrop,
   type ArtViewSettings,
   cropAspect,
-  zoomLocked,
+  locksZoom,
 } from '../../common/artViewSettings';
 import {
   type Area,
@@ -18,7 +18,7 @@ import {
   pictureTooThin,
   TILT_MARGIN,
 } from '../../common/cardLayout';
-import { layoutScale } from '../../common/layoutScale';
+import { layoutPoint } from '../../common/layoutScale';
 import { artworkLimitText } from '../../common/pictureSize';
 import type { Backdrop, BackdropFigure } from '../Backdrop/backdrops';
 import { SceneBackdrop } from '../Backdrop/SceneBackdrop';
@@ -146,6 +146,8 @@ export const MainPicture = (props: {
     const aspect = pictures.aspectOf(images[index]);
     return aspect === undefined ? undefined : cropAspect(aspect, crops[index]);
   };
+  const cardBoxAt = (index: number) =>
+    pictureBox(cardAspectAt(index) ?? 1, area, margin);
   const showable = (index: number) => {
     const aspect = cardAspectAt(index);
     return aspect !== undefined && !pictureTooThin(aspect, area, margin);
@@ -176,6 +178,8 @@ export const MainPicture = (props: {
       owner.crop,
     );
   const box = boxAt(readerArea, readerState.zoom);
+  // readingBox works out zoomMin and zoomMax without the zoom, so box carries the reader's range
+  const limits = reading ? box : boxAt(area, 1);
   const { rememberPosition, keepPointOnNextLayout } = useReaderScroll({
     readerRef,
     framingRef,
@@ -193,9 +197,7 @@ export const MainPicture = (props: {
     readerRef,
     reading,
     selectedArrived,
-    box,
-    boxAt,
-    area,
+    limits,
     readerArea,
     readerState,
     onReaderChange,
@@ -203,31 +205,17 @@ export const MainPicture = (props: {
   });
 
   const zoom = (factor: number, clientX?: number, clientY?: number) => {
-    if (zoomLocked(owner) || !selectedArrived || !selectedShowable) return;
+    if (locksZoom(owner.lock) || !selectedArrived || !selectedShowable) return;
     const viewport = reading ? readerRef.current : areaRef.current;
     if (!viewport) return;
-    const bounds = viewport.getBoundingClientRect();
-    const scale = layoutScale(viewport, bounds);
-    const pointer = {
-      x:
-        clientX === undefined
-          ? viewport.clientWidth / 2
-          : (clientX - bounds.left) / scale,
-      y:
-        clientY === undefined
-          ? viewport.clientHeight / 2
-          : (clientY - bounds.top) / scale,
-    };
+    const { x, y } =
+      clientX === undefined || clientY === undefined
+        ? { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 }
+        : layoutPoint(viewport, clientX, clientY);
+    const pointer = { x, y };
     const currentBox = reading
       ? box
-      : uncroppedBox(
-          pictureBox(cropAspect(selectedAspect, crops[selected]), area, margin),
-          crops[selected],
-        );
-    const limits = boxAt(
-      { width: viewport.clientWidth, height: viewport.clientHeight },
-      1,
-    );
+      : uncroppedBox(cardBoxAt(selected), crops[selected]);
     const requestedZoom = readerState.zoom * factor;
     // Reciprocal wheel steps must return to exact 100% so Card can leave the reader
     const normalizedZoom =
@@ -276,10 +264,7 @@ export const MainPicture = (props: {
     rememberPosition,
   });
   // Written during render, which is safe as only the mouse handler reads it
-  shownBox.current =
-    selectedAspect === undefined || !selectedShowable
-      ? NO_BOX
-      : pictureBox(cropAspect(selectedAspect, crops[selected]), area, margin);
+  shownBox.current = selectedShowable ? cardBoxAt(selected) : NO_BOX;
 
   const { dealing, landed, dealWait } = useDealTiming(
     move,
@@ -319,16 +304,14 @@ export const MainPicture = (props: {
           reading && readerRef.current?.contains(event.target as Node)
             ? readerRef.current
             : null;
-        let scale = 1;
-        if (reader) {
-          const bounds = reader.getBoundingClientRect();
-          scale = layoutScale(reader, bounds);
-          if (
-            (event.clientX - bounds.left) / scale >= reader.clientWidth ||
-            (event.clientY - bounds.top) / scale >= reader.clientHeight
-          ) {
-            return;
-          }
+        const point =
+          reader && layoutPoint(reader, event.clientX, event.clientY);
+        if (
+          reader &&
+          point &&
+          (point.x >= reader.clientWidth || point.y >= reader.clientHeight)
+        ) {
+          return;
         }
         if (event.button === 0 || (reader && event.button === 2)) {
           (reader ?? event.currentTarget).focus({ preventScroll: true });
@@ -337,7 +320,7 @@ export const MainPicture = (props: {
           advance.press(event);
           return;
         }
-        readerDrag.start(event, reader, scale);
+        readerDrag.start(event, reader, point ? point.scale : 1);
       }}
       onMouseDownCapture={advance.handleMouseDownCapture}
       onPointerMove={advance.handlePointerMove}
@@ -389,9 +372,7 @@ export const MainPicture = (props: {
         landed={landed}
         dealWait={dealWait}
         showable={showable}
-        cardAspectAt={cardAspectAt}
-        area={area}
-        margin={margin}
+        cardBoxAt={cardBoxAt}
         plain={plain}
       />
       <div
@@ -401,7 +382,7 @@ export const MainPicture = (props: {
         tabIndex={reading ? 0 : -1}
         role="region"
         aria-label={
-          zoomLocked(owner)
+          locksZoom(owner.lock)
             ? 'Image viewer. Scroll to read or right-drag to pan. Zoom is locked by the owner.'
             : 'Image viewer. Scroll to read or right-drag to pan. Control and wheel to zoom.'
         }

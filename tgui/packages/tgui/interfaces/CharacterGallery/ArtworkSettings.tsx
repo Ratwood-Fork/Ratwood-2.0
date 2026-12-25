@@ -7,9 +7,7 @@ import {
   ART_VIEW_HELP,
   ART_VIEW_LABELS,
   type ArtViewSettings,
-  DEFAULT_ART_VIEW,
 } from '../common/artViewSettings';
-import { CARD_DEFAULT } from '../common/CardBackground';
 import { ArtViewControls } from './ArtViewControls';
 import {
   BulkCardBackgroundSelect,
@@ -51,10 +49,7 @@ export const ArtworkSettings = (props: { form: ImageForm }) => {
   };
   const hasChanges = Object.keys(changes).length > 0;
   const hasArt = !!(form.img_gallery?.length || form.nsfw_img_gallery?.length);
-  const defaults = form.artwork_defaults ?? {
-    ...DEFAULT_ART_VIEW,
-    card_background: CARD_DEFAULT,
-  };
+  const defaults = form.artwork_defaults;
   const defaultBackdrop = cardBackgroundLabel(
     data.card_background_options,
     defaults.card_background,
@@ -120,7 +115,7 @@ export const ArtworkSettings = (props: { form: ImageForm }) => {
                   </span>
                 </Tooltip>
                 <span>
-                  Backdrop: <b>{defaultBackdrop ?? 'Transparent'}</b>
+                  Backdrop: <b>{defaultBackdrop}</b>
                 </span>
               </div>
             </div>

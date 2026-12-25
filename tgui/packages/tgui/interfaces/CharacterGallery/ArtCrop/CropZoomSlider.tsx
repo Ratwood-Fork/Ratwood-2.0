@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { type RefObject, useRef } from 'react';
 import { classes } from 'tgui-core/react';
 
 import { DragSlider } from '../../../components';
@@ -16,28 +16,19 @@ import {
 /** The Zoom slider's top in percent, so 100 to 200 takes a third of it, which the wheel and a box zoomed past it extend */
 const SLIDER_ZOOM_TOP = 400;
 
-export type CropSliderStart = { box: ArtCrop; crop?: ArtCrop };
-
 export const CropZoomSlider = (props: {
   ready: boolean;
   shown: ArtCrop;
   crop: ArtCrop | undefined;
   scrolling: boolean;
-  sliderBase: RefObject<CropSliderStart | null>;
   sliderReleased: RefObject<boolean>;
   sliderKey: number;
   onChange: (crop: ArtCrop | undefined) => void;
 }) => {
-  const {
-    ready,
-    shown,
-    crop,
-    scrolling,
-    sliderBase,
-    sliderReleased,
-    sliderKey,
-    onChange,
-  } = props;
+  const { ready, shown, crop, scrolling, sliderReleased, sliderKey, onChange } =
+    props;
+  // The crop when a slider drag began, so dragging back returns the box to where it was
+  const sliderBase = useRef<{ box: ArtCrop; crop?: ArtCrop } | null>(null);
 
   const zoomFromSlider = (zoom: number) => {
     const base = sliderBase.current ?? { box: shown, crop };

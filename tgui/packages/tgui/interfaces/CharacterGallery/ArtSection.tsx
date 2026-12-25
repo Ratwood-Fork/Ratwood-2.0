@@ -149,10 +149,12 @@ export const ArtSection = (props: { form: ImageForm; nsfw: boolean }) => {
       {shown.map((url, index) => {
         const position = index + 1;
         const sourceSlot = artSlot(nsfw, shownIndices[index] + 1);
-        const background = form.card_backgrounds?.[sourceSlot] ?? CARD_DEFAULT;
-        const backgroundLabel =
-          cardBackgroundLabel(data.card_background_options, background) ??
-          'Transparent';
+        const background = form.card_backgrounds[sourceSlot] ?? CARD_DEFAULT;
+        const backgroundLabel = cardBackgroundLabel(
+          data.card_background_options,
+          background,
+        );
+        const view = form.art_view_settings[sourceSlot];
         return (
           <Fragment key={keys[index]}>
             {removedRow(position)}
@@ -169,13 +171,10 @@ export const ArtSection = (props: { form: ImageForm; nsfw: boolean }) => {
               form={form}
               image={sourceSlot}
               background={background}
-              view={form.art_view_settings?.[sourceSlot]}
+              view={view}
               summary={(size) => (
                 <>
-                  <ArtViewSummary
-                    value={form.art_view_settings?.[sourceSlot]}
-                    size={size}
-                  />
+                  <ArtViewSummary value={view} size={size} />
                   {` | ${backgroundLabel}`}
                 </>
               )}
@@ -206,7 +205,7 @@ export const ArtSection = (props: { form: ImageForm; nsfw: boolean }) => {
 export const BlockedLinks = (props: { form: ImageForm }) => {
   const { act, isBusy } = useGalleryBackend();
   const { form } = props;
-  const blocked = form.blocked_links ?? [];
+  const blocked = form.blocked_links;
   const canUndo = form.undo_removed.blocked !== undefined;
   const busy = isBusy(form.id);
   if (!blocked.length && !canUndo) {

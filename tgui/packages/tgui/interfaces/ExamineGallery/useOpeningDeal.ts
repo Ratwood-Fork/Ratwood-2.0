@@ -21,8 +21,7 @@ export const useOpeningDeal = ({
   reading: boolean;
   sounds: ReturnType<typeof useGallerySounds>;
 }) => {
-  // Each thumbnail's delay in the deal played as the gallery opens, from dealDelays() in the useState initializer so
-  // it is computed once. Recomputing it on a new selection or picture count would deal every thumbnail again
+  // Computed once, as recomputing it on a new selection or picture count would deal every thumbnail again
   const [openingDeal, setOpeningDeal] = useState(() =>
     effects.deal && !session.opened ? dealDelays(selected, count) : null,
   );

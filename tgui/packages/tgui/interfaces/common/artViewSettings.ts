@@ -56,9 +56,6 @@ export const locksZoom = (lock: ArtViewSettings['lock']) =>
 /** locksView for the owner's view settings */
 export const viewLocked = (owner: ArtViewSettings) => locksView(owner.lock);
 
-/** locksZoom for the owner's view settings */
-export const zoomLocked = (owner: ArtViewSettings) => locksZoom(owner.lock);
-
 export const DEFAULT_ART_VIEW = Object.freeze({
   opening_view: 'whole',
   lock: 'zoom',
@@ -120,27 +117,18 @@ export const clampCrop = (crop: ArtCrop): ArtCrop => {
 };
 
 /**
- * A starting box for editing or previewing Scrolling without a saved crop.
- *
- * The box is clamped as the server stores a crop, so a thin picture's box is ART_CROP_MIN tall at least and
- * keeps its size when it is moved and saved.
+ * The artwork's opening view as represented in a thumbnail. Scrolling without a saved crop takes the top of
+ * the picture in ART_AREA's shape, clamped as the server stores a crop, so a thin picture's box is ART_CROP_MIN
+ * tall at least
  */
-export const defaultScrollCrop = (
-  aspect: number,
-  areaAspect = ART_AREA_ASPECT,
-): ArtCrop => clampCrop({ x: 0, y: 0, w: 1, h: aspect / areaAspect });
-
-/** The artwork's opening view as represented in a thumbnail */
 export const viewCrop = (
-  view: ArtViewSettings['opening_view'],
   settings: ArtViewSettings | undefined,
   aspect: number,
-): ArtCrop => {
-  return (
-    settings?.crop ??
-    (view === 'scroll' ? defaultScrollCrop(aspect) : FULL_CROP)
-  );
-};
+): ArtCrop =>
+  settings?.crop ??
+  (settings?.opening_view === 'scroll'
+    ? clampCrop({ x: 0, y: 0, w: 1, h: aspect / ART_AREA_ASPECT })
+    : FULL_CROP);
 
 /** Places a picture inside a box of its crop's shape so the crop fills the box, in percent of the box */
 export const cropImageStyle = (crop: ArtCrop) => ({

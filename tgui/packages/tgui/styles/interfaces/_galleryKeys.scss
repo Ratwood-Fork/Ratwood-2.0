@@ -8,3 +8,18 @@
   font: inherit;
   text-align: center;
 }
+
+// A dl of keys or mouse actions beside what each does
+@mixin key-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.1rem 0.65rem;
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+  }
+}

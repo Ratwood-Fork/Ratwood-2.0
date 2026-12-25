@@ -28,16 +28,9 @@ $thumb-border-color: rgba(255, 255, 255, 0.28);
 $candle-rise: 0.4s;
 $candle-die-down: 1.3s;
 
-@mixin cover-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 // Thumbnails are scaled by the wheel, so distances are divided by that scale to move the same amount at every size
 @function thumb-distance($pixels) {
-  @return calc(#{$pixels} / var(--thumb-scale, 1));
+  @return calc(#{$pixels} / var(--thumb-scale));
 }
 
 @keyframes ExamineGallery__leap {
@@ -114,15 +107,15 @@ $candle-die-down: 1.3s;
 @keyframes ExamineGallery__dealPicture {
   0% {
     opacity: 0;
-    transform: translate(calc(var(--deal-direction, 1) * 92px), 340px)
-      rotate(calc(var(--deal-direction, 1) * 18deg)) scale(0.2);
+    transform: translate(calc(var(--deal-direction) * 92px), 340px)
+      rotate(calc(var(--deal-direction) * 18deg)) scale(0.2);
   }
   6% {
     opacity: 1;
   }
   58% {
-    transform: translate(calc(var(--deal-direction, 1) * -4px), 2px)
-      rotate(calc(var(--deal-direction, 1) * -0.75deg)) scale(0.985);
+    transform: translate(calc(var(--deal-direction) * -4px), 2px)
+      rotate(calc(var(--deal-direction) * -0.75deg)) scale(0.985);
   }
   78% {
     transform: translateY(-1px) scale(1.005);
@@ -141,8 +134,8 @@ $candle-die-down: 1.3s;
   }
   100% {
     opacity: 0;
-    transform: translate(calc(var(--deal-direction, 1) * -230px), 40px)
-      rotate(calc(var(--deal-direction, 1) * -12deg)) scale(0.86);
+    transform: translate(calc(var(--deal-direction) * -230px), 40px)
+      rotate(calc(var(--deal-direction) * -12deg)) scale(0.86);
   }
 }
 
@@ -214,7 +207,7 @@ $candle-die-down: 1.3s;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-label, #a3968a);
+    color: var(--color-label);
     pointer-events: none;
   }
 
@@ -265,7 +258,7 @@ $candle-die-down: 1.3s;
     top: 0;
     left: 0;
     right: 0;
-    height: var(--far-edge, 100%);
+    height: var(--far-edge);
     background: 50% 100% / cover no-repeat;
   }
 
@@ -469,7 +462,7 @@ $candle-die-down: 1.3s;
   }
 
   // A cropped card's picture, sized and placed inline so the crop fills the card
-  &__picture #{&}__crop {
+  &__crop {
     position: absolute;
     z-index: 1;
     inset: 0;
@@ -477,14 +470,11 @@ $candle-die-down: 1.3s;
 
     > img {
       position: absolute;
-      max-width: none;
-      max-height: none;
     }
   }
 
   &__picture--dealt {
-    animation: ExamineGallery__dealPicture 0.52s ease-out var(--deal-delay, 0ms)
-      both;
+    animation: ExamineGallery__dealPicture 0.52s ease-out var(--deal-delay) both;
   }
 
   &__picture--thrown {
@@ -495,7 +485,6 @@ $candle-die-down: 1.3s;
     position: absolute;
     z-index: 2;
     inset: -$rail-thickness;
-    pointer-events: auto;
     border-style: solid;
     border-width: $frame-corner * 1px * $frame-scale;
     border-image-slice: $frame-corner;
@@ -525,17 +514,10 @@ $candle-die-down: 1.3s;
   &__lift {
     position: absolute;
     inset: 0;
-    display: block;
     background: transparent;
     border: 1px solid $thumb-border-color;
     opacity: 0.72;
     transition: opacity 0.18s;
-
-    canvas {
-      @include cover-image;
-      position: relative;
-      z-index: 1;
-    }
 
     // The shadow and the glow are drawn once and faded, as animating a shadow itself repaints every frame
     &::before,
@@ -564,14 +546,15 @@ $candle-die-down: 1.3s;
 
   &__lift--deal {
     animation: ExamineGallery__dealThumb 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15)
-      var(--deal-delay, 0ms) both;
+      var(--deal-delay) both;
   }
 
   &__lift--up {
     opacity: 1;
     animation: ExamineGallery__leap 0.46s ease-out both;
 
-    &::before {
+    &::before,
+    &::after {
       opacity: 1;
     }
   }
@@ -598,10 +581,6 @@ $candle-die-down: 1.3s;
     &::after {
       opacity: 0.4;
     }
-  }
-
-  &__lift--up::after {
-    opacity: 1;
   }
 
   &__seals {
@@ -659,7 +638,6 @@ $candle-die-down: 1.3s;
     min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    scroll-behavior: auto;
   }
 
   // As big as the wheel's selected thumbnail, WHEEL_SPOTS[0] in ExamineGallery/Thumbs/galleryWheel.ts
@@ -673,12 +651,16 @@ $candle-die-down: 1.3s;
     cursor: pointer;
     background: transparent;
     border: 2px solid $thumb-border-color;
+  }
 
-    canvas {
-      @include cover-image;
-      position: relative;
-      z-index: 1;
-    }
+  &__lift canvas,
+  &__plainThumb canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   &__thumbPlaceholder {
@@ -690,7 +672,7 @@ $candle-die-down: 1.3s;
     width: 100%;
     height: 100%;
     font-size: 24px;
-    color: var(--color-label, #a3968a);
+    color: var(--color-label);
   }
 
   // Margins that take the spare room centre the row, and leave the first thumbnail reachable once it overflows
@@ -791,7 +773,7 @@ $candle-die-down: 1.3s;
     position: relative;
     padding: 0.4rem;
     background: rgba(0, 0, 0, 0.8);
-    border: 1px solid var(--section-separator-color, rgba(255, 255, 255, 0.2));
+    border: 1px solid var(--section-separator-color);
   }
 
   &__trayActions {
@@ -855,7 +837,7 @@ $candle-die-down: 1.3s;
     box-sizing: border-box;
     padding: 0.5rem;
     background: var(--modal-background);
-    border: 1px solid var(--section-separator-color, rgba(255, 255, 255, 0.2));
+    border: 1px solid var(--section-separator-color);
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
   }
 
@@ -876,18 +858,8 @@ $candle-die-down: 1.3s;
   }
 
   &__helpActions {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: center;
-    gap: 0.1rem 0.65rem;
+    @include keys.key-list;
     margin: 0;
-
-    dd {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      margin: 0;
-    }
   }
 
   &__viewHelp {
@@ -928,7 +900,7 @@ $candle-die-down: 1.3s;
 
   &__mouseIcon {
     flex: none;
-    color: var(--color-text, #fff);
+    color: var(--color-text);
   }
 
   @media (max-width: 700px) {
@@ -1004,10 +976,6 @@ $candle-die-down: 1.3s;
     scrollbar-gutter: stable;
     background: #000;
     touch-action: none;
-
-    &[hidden] {
-      display: none;
-    }
   }
 
   &__readingSurface {
@@ -1035,8 +1003,6 @@ $candle-die-down: 1.3s;
       display: block;
       width: 100%;
       height: 100%;
-      max-width: none;
-      max-height: none;
     }
   }
 
@@ -1054,6 +1020,10 @@ $candle-die-down: 1.3s;
     > .ExamineGallery__tilt {
       display: none;
     }
+
+    .ExamineGallery__status {
+      z-index: 2;
+    }
   }
 
   &__main--cut {
@@ -1061,10 +1031,6 @@ $candle-die-down: 1.3s;
     .ExamineGallery__backdrop {
       transition: none;
     }
-  }
-
-  &__main--reading .ExamineGallery__status {
-    z-index: 2;
   }
 }
 

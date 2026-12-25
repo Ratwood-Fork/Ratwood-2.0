@@ -88,11 +88,7 @@ export const FramingCanvas = (props: {
   const zoomAt = (clientX: number, clientY: number, step: number) => {
     const editor = editorRef.current;
     const zoom = zoomBy(step);
-    if (!editor || zoom === framing.zoom) {
-      return;
-    }
-    if (!size) {
-      commit({ zoom });
+    if (!editor || !size || zoom === framing.zoom) {
       return;
     }
     const rect = editor.getBoundingClientRect();
@@ -125,7 +121,6 @@ export const FramingCanvas = (props: {
     if (
       event.ctrlKey ||
       !size ||
-      broken ||
       drag.current ||
       document.activeElement !== editorRef.current
     ) {
@@ -223,7 +218,7 @@ export const FramingCanvas = (props: {
             editorRef.current?.blur();
             return;
           }
-          if (!size || broken) {
+          if (!size) {
             return;
           }
           const change = keyChange(event.key, event.shiftKey);
@@ -231,8 +226,8 @@ export const FramingCanvas = (props: {
             return;
           }
           event.preventDefault();
-          // Commits only a key that moves zoom, x or y. Every set_framing the server receives marks the headshot framed,
-          // so an arrow key pressed at its clamp limit, which changes nothing, would still frame an unframed headshot
+          // Commits only a key that moves zoom, x or y, for the reason a plain click is not committed above. An arrow
+          // key pressed at its clamp limit changes nothing and would still frame an unframed headshot
           const changed = (Object.keys(change) as (keyof Framing)[]).some(
             (key) => change[key] !== framing[key],
           );

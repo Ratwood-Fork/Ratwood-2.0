@@ -122,7 +122,6 @@ const storeWindowGeometry = async (
     size: getWindowSize(),
     ...(popupBounds && {
       popupBounds,
-      popupBoundsVersion: 1,
       popupAutomaticSize,
     }),
   };

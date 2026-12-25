@@ -1,11 +1,7 @@
 import type { PointerEvent } from 'react';
 
 /** How far in screen pixels a press moves before it becomes a drag, so a click does not move the picture */
-export const DRAG_THRESHOLD_PX = 4;
-/** An arrow key's step in screen pixels */
-export const NUDGE_PX = 1;
-/** An arrow key's step in screen pixels with Shift held */
-export const NUDGE_PX_LARGE = 10;
+const DRAG_THRESHOLD_PX = 4;
 
 /** Whether the press is one a framing editor drags with, the left or the right button */
 export const isDragButton = (event: PointerEvent) =>
@@ -26,9 +22,8 @@ export const withinDragThreshold = (
   Math.hypot(event.clientX - start.pointerX, event.clientY - start.pointerY) <
   DRAG_THRESHOLD_PX;
 
-/** The arrow keys' step in screen pixels, the larger one with Shift */
-export const nudgePixels = (shiftKey: boolean) =>
-  shiftKey ? NUDGE_PX_LARGE : NUDGE_PX;
+/** The arrow keys' step in screen pixels, 10 with Shift held and 1 without */
+export const nudgePixels = (shiftKey: boolean) => (shiftKey ? 10 : 1);
 
 /** Each arrow key's direction as x and y, with right and down positive */
 export const ARROW_DIRECTIONS: Record<string, [number, number]> = {

@@ -8,6 +8,7 @@ $editor-size: 256px;
 $chat-size: 125px;
 $empty-background: rgba(0, 0, 0, 0.3);
 $image-outline: 1px solid rgba(255, 255, 255, 0.3);
+$overview-width: 48rem;
 
 @keyframes CharacterGallery__busyStatus {
   from {
@@ -17,14 +18,14 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
 .CharacterGallery {
   min-height: 0;
-  max-width: var(--gallery-held-overview-width, 48rem);
+  max-width: var(--gallery-held-overview-width, $overview-width);
 
   &--expanded {
     max-width: none;
 
     .CharacterGallery__navigation,
     .CharacterGallery__footer {
-      max-width: var(--gallery-overview-width, 48rem);
+      max-width: var(--gallery-overview-width, $overview-width);
     }
   }
 
@@ -40,7 +41,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
   }
 
   &--folding {
-    max-width: var(--gallery-overview-width, 48rem);
+    max-width: var(--gallery-overview-width, $overview-width);
   }
 
   &__root {
@@ -70,15 +71,13 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     &--expanded {
       position: relative;
       display: grid;
-      grid-template-columns: var(--gallery-overview-width, 48rem) minmax(
-          var(--gallery-editor-width, 440px),
-          1fr
-        );
+      grid-template-columns:
+        var(--gallery-overview-width, $overview-width)
+        minmax(var(--gallery-editor-width, 440px), 1fr);
       gap: 1rem;
 
       > .CharacterGallery__editor {
-        border-left: 1px solid
-          var(--section-separator-color, rgba(255, 255, 255, 0.2));
+        border-left: 1px solid var(--section-separator-color);
         padding-left: 1rem;
       }
     }
@@ -108,7 +107,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
       .CharacterGallery__ledgerDividerTab {
         border-color: currentColor;
-        background: var(--button-background-default, var(--section-background));
+        background: var(--button-background-default);
       }
     }
 
@@ -136,11 +135,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     flex-wrap: wrap;
   }
 
-  // Some themes animate every button property, which makes buttons slide as the layout settles
-  .CharacterGallery__viewport .CharacterGallery__ledger .Button {
-    transition-property: background-color, border-color, color, opacity;
-  }
-
   &__stableLabel {
     display: inline-grid;
 
@@ -166,7 +160,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     right: 0;
     z-index: 1;
     padding: 0.15rem 0.4rem;
-    color: var(--color-label, rgba(255, 255, 255, 0.6));
+    color: var(--color-label);
     background-color: rgba(0, 0, 0, 0.75);
     border-radius: 2px;
     animation: CharacterGallery__busyStatus 0.1s 0.4s both;
@@ -196,7 +190,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     container-type: inline-size;
-    --art-thumbnail-size: clamp(5rem, 36cqw, 11rem);
     gap: 0.65rem;
     margin-bottom: 0.75rem;
     padding: 0.75rem;
@@ -204,10 +197,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
     > .CharacterGallery__thumbnail {
       justify-self: center;
-    }
-
-    > .CharacterGallery__viewFields {
-      margin-top: 0;
     }
   }
 
@@ -221,10 +210,15 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
       display: grid;
       gap: 0.25rem;
     }
+  }
 
-    > .Button {
-      margin: 0;
-    }
+  &__artUrl > .Button,
+  &__cropSources .Button,
+  &__framingAdjustments .Button,
+  &__cropControlGroup .Button,
+  &__artworkButtons .Button,
+  &__headshotControlRow .Button {
+    margin: 0;
   }
 
   &__framingPlaceholder {
@@ -243,7 +237,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-    margin-top: 0.75rem;
 
     > label {
       display: grid;
@@ -256,13 +249,16 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
   &__applyTarget select,
   &__previewLayout select {
     min-width: 0;
-    width: 100%;
     color: var(--color-text);
-    background: var(--input-background, var(--modal-background));
-    border: 1px solid var(--section-separator-color, rgba(255, 255, 255, 0.2));
+    background: var(--input-background);
+    border: 1px solid var(--section-separator-color);
     border-radius: 2px;
     padding: 0.25rem;
     font: inherit;
+  }
+
+  &__viewFields select {
+    width: 100%;
   }
 
   &__previewLayout {
@@ -272,7 +268,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     white-space: nowrap;
 
     select {
-      width: auto;
       padding-block: 0.1rem;
     }
   }
@@ -335,10 +330,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     display: flex;
     gap: 0.35rem;
     margin-bottom: 0.5rem;
-
-    .Button {
-      margin: 0;
-    }
   }
 
   &__cropStage {
@@ -351,16 +342,12 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     touch-action: none;
 
     &--active {
-      outline: 2px solid
-        var(--section-separator-color, rgba(255, 255, 255, 0.6));
+      outline: 2px solid var(--section-separator-color);
     }
   }
 
   &__cropPicture {
     position: absolute;
-    display: block;
-    max-width: none;
-    max-height: none;
     pointer-events: none;
   }
 
@@ -484,7 +471,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    color: var(--color-label, rgba(255, 255, 255, 0.6));
+    color: var(--color-label);
     text-align: center;
   }
 
@@ -545,10 +532,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     align-items: center;
     flex-wrap: wrap;
     gap: 0.35rem 0.65rem;
-
-    .Button {
-      margin: 0;
-    }
   }
 
   &__cropSlider {
@@ -569,10 +552,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     align-items: center;
     gap: 0.35rem;
     white-space: nowrap;
-
-    .Button {
-      margin: 0;
-    }
   }
 
   &__cropZoom {
@@ -608,11 +587,10 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     margin-top: 0.25rem;
     padding: 0.5rem;
     background: var(--section-background);
-    border: 1px solid var(--section-separator-color, rgba(255, 255, 255, 0.4));
+    border: 1px solid var(--section-separator-color);
 
     > .CharacterGallery__viewFields {
       grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-      margin-top: 0;
     }
   }
 
@@ -656,12 +634,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
   }
 
   &__applyTarget select {
-    width: auto;
     max-width: 100%;
-  }
-
-  &__artworkButtons .Button {
-    margin: 0;
   }
 
   &__bulkBackdropLabel {
@@ -728,7 +701,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
-    color: var(--color-label, rgba(255, 255, 255, 0.6));
+    color: var(--color-label);
     border: 1px dashed rgba(255, 255, 255, 0.3);
   }
 
@@ -737,8 +710,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     max-width: 36rem;
 
     .CharacterGallery__links {
-      display: flex;
-      flex-wrap: wrap;
       gap: 0.35rem;
       min-width: 0;
 
@@ -784,10 +755,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     align-items: start;
     gap: 0.5rem;
     margin-top: 1rem;
-
-    .Button {
-      margin: 0;
-    }
   }
 
   &__framingActions {
@@ -808,7 +775,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     border: 1px solid transparent;
 
     &--active {
-      border-color: var(--section-separator-color, rgba(255, 255, 255, 0.4));
+      border-color: var(--section-separator-color);
       font-weight: bold;
     }
   }
@@ -848,8 +815,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     touch-action: none;
 
     &--locked {
-      outline: 2px solid
-        var(--section-separator-color, rgba(255, 255, 255, 0.6));
+      outline: 2px solid var(--section-separator-color);
     }
 
     &--dragging {
@@ -909,19 +875,20 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
   &__chatLabel {
     padding: 0.25rem 0.5rem;
-    border-radius: var(--button-border-radius, 3px);
-    background-color: var(
-      --button-background-default,
-      var(--button-background)
-    );
+    border-radius: var(--button-border-radius);
+    background-color: var(--button-background-default);
     color: var(--button-color);
   }
 
-  &__summary {
+  &__summary,
+  &__row {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr) auto;
     align-items: center;
     gap: 1rem;
+  }
+
+  &__summary {
     padding: 0.5rem;
   }
 
@@ -936,18 +903,8 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     font-size: 0.8em;
 
     dl {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      align-items: center;
-      gap: 0.1rem 0.65rem;
+      @include keys.key-list;
       margin: 0 0 0.35rem;
-    }
-
-    dd {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      margin: 0;
     }
   }
 
@@ -976,8 +933,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
   &__clear,
   &__footer {
-    border-top: 1px solid
-      var(--section-separator-color, rgba(255, 255, 255, 0.2));
+    border-top: 1px solid var(--section-separator-color);
     padding-top: 0.75rem;
   }
 
@@ -1015,10 +971,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
   }
 
   &__row {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
     margin-bottom: 0.75rem;
   }
 
@@ -1038,10 +990,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
   }
 
   &__row--flash {
-    background-color: var(
-      --button-background-selected,
-      rgba(255, 255, 255, 0.2)
-    );
+    background-color: var(--button-background-selected);
   }
 
   &__thumbnail {
@@ -1081,9 +1030,6 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
   &__thumbnailPicture {
     position: absolute;
-    display: block;
-    max-width: none;
-    max-height: none;
   }
 
   &__rowDetails {
@@ -1118,8 +1064,13 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
 
   &__inactivePosition {
     padding: 0.5rem;
-    border: 1px solid var(--section-separator-color, rgba(255, 255, 255, 0.2));
+    border: 1px solid var(--section-separator-color);
   }
+}
+
+// Some themes animate every button property, which makes buttons slide as the layout settles
+.CharacterGallery__viewport .CharacterGallery__ledger .Button {
+  transition-property: background-color, border-color, color, opacity;
 }
 
 // Dropdown menus are portalled outside the editor modal
@@ -1207,8 +1158,7 @@ $image-outline: 1px solid rgba(255, 255, 255, 0.3);
     .CharacterGallery__cropPanel {
       margin: 0 0 1rem;
       padding: 0 2px 0 1rem;
-      border-left: 1px solid
-        var(--section-separator-color, rgba(255, 255, 255, 0.2));
+      border-left: 1px solid var(--section-separator-color);
     }
 
     // With no link the placeholder runs to the bottom of the fields

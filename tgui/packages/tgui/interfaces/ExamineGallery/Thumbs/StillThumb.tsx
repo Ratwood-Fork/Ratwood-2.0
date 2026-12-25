@@ -34,11 +34,7 @@ const drawCover = (
   if (!context || !naturalWidth || !naturalHeight) {
     return;
   }
-  const crop = viewCrop(
-    settings?.opening_view ?? 'whole',
-    settings,
-    naturalWidth / naturalHeight,
-  );
+  const crop = viewCrop(settings, naturalWidth / naturalHeight);
   const density = window.devicePixelRatio || 1;
   const width = Math.max(1, Math.round(canvas.clientWidth * density));
   const height = Math.max(1, Math.round(canvas.clientHeight * density));
@@ -72,13 +68,8 @@ export const StillThumb = (props: {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawable = pictures.drawable(url);
   const source = drawable ? pictures.sourceOf(url) : undefined;
-  const latestSettings = useRef(settings);
-  latestSettings.current = settings;
-  const framing = JSON.stringify([
-    settings?.opening_view,
-    settings?.crop ?? null,
-  ]);
 
+  // settings is the reading entry's owner, which stays the same object until the entry's signature changes
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !source) {
@@ -91,13 +82,13 @@ export const StillThumb = (props: {
       .catch(() => undefined)
       .then(() => {
         if (current) {
-          drawCover(canvas, source, latestSettings.current);
+          drawCover(canvas, source, settings);
         }
       });
     return () => {
       current = false;
     };
-  }, [source, framing]);
+  }, [source, settings]);
 
   if (pictures.exceedsLimits(url)) {
     return (

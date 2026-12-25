@@ -921,11 +921,15 @@ h2.alert {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chat_headshot > img,
+.chat_headshot_frame {
   transition: transform 0.35s ease;
   transform-origin: top left;
   will-change: transform;
-  pointer-events: none;
-  user-select: none;
 }
 
 .chat_headshot > img {
@@ -941,17 +945,8 @@ h2.alert {
   // The chat line has no fixed height for a percentage to resolve against
   aspect-ratio: 1;
   overflow: hidden;
-  transition: transform 0.35s ease;
-  transform-origin: top left;
-  will-change: transform;
   // As with the unframed picture, only the 125 px box keeps the hover, not the enlarged frame
   pointer-events: none;
-}
-
-// Undoes the will-change: transform that .chat_headshot img sets. Only .chat_headshot_frame scales on hover, so
-// without this each framed headshot in chat holds a compositing layer for a picture that never moves
-.chat_headshot_frame img {
-  will-change: auto;
 }
 
 .chat_headshot:hover > img,

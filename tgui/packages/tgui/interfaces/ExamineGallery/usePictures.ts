@@ -1,11 +1,7 @@
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 
 import { resolveAsset } from '../../assets';
-import {
-  artworkShapeTooExtreme,
-  fitsPixelCap,
-  readPictureSize,
-} from '../common/pictureSize';
+import { artworkFits, readPictureSize } from '../common/pictureSize';
 
 /** How long the selected picture may take before the viewer says it is waiting */
 const SELECTED_PICTURE_NOTICE_MS = 1000;
@@ -22,9 +18,7 @@ export const usePictures = (images: string[], selected: number) => {
 
   const exceedsLimits = (url: string) => {
     const size = sizes[url];
-    return (
-      !!size && (!fitsPixelCap(...size) || artworkShapeTooExtreme(...size))
-    );
+    return !!size && !artworkFits(...size);
   };
   const mayLoad = (index: number) => othersAllowed || index === selected;
 

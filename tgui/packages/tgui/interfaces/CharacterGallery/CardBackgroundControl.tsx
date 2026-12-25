@@ -5,11 +5,11 @@ import { useGalleryBackend } from './galleryBackend';
 import { GallerySelect } from './GallerySelect';
 import type { Data } from './types';
 
-/** The name the server's options give a card background, none for a value they do not list */
+/** The name the server's options give a card background, Transparent for a value they do not list */
 export const cardBackgroundLabel = (
   options: Data['card_background_options'],
   value: string,
-) => options.find((option) => option.value === value)?.label;
+) => options.find((option) => option.value === value)?.label ?? 'Transparent';
 
 /** Artwork Settings' card backdrop for all artwork, a native select whose empty value leaves each card unchanged */
 export const BulkCardBackgroundSelect = (props: {
@@ -24,7 +24,7 @@ export const BulkCardBackgroundSelect = (props: {
         Card Backdrop
         {!!props.value && (
           <span className="CharacterGallery__materialSwatch">
-            <CardBackground value={cardMaterial(props.value)} />
+            <CardBackground value={props.value} />
           </span>
         )}
       </span>
@@ -62,7 +62,7 @@ export const CardBackgroundDropdown = (props: {
   }));
   return (
     <Tooltip
-      content={`${label ?? 'Transparent'}. Visible through transparent areas of this card's image.`}
+      content={`${label}. Visible through transparent areas of this card's image.`}
     >
       {/* Dropdown drops the ref and hover handlers Tooltip gives its child */}
       <span style={{ display: 'inline-block' }}>

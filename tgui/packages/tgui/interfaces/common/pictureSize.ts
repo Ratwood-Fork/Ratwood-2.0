@@ -24,17 +24,14 @@ const divisorOf = (a: number, b: number) => {
   return a;
 };
 
-const nearestTwoDigitRatio = (
-  shape: number,
-  sideMax: number,
-): [number, number] => {
+const nearestTwoDigitRatio = (shape: number): [number, number] => {
   // For each height the nearest width is one of the two around it, and the smaller pair wins a tie
   let error = Infinity;
   let shown: [number, number] = [0, 0];
-  for (let down = 1; down <= sideMax; down++) {
+  for (let down = 1; down <= RATIO_SIDE_MAX; down++) {
     const near = shape * down;
     for (const across of [Math.floor(near), Math.ceil(near)]) {
-      const side = Math.min(sideMax, Math.max(1, across));
+      const side = Math.min(RATIO_SIDE_MAX, Math.max(1, across));
       const off = Math.abs(side / down - shape);
       if (off < error || (off === error && side + down < shown[0] + shown[1])) {
         error = off;
@@ -95,7 +92,7 @@ export const pictureSizeLimitText = (width: number, height: number) => {
     shown = [1, Math.round(1 / shape)];
     exact = x === 1;
   } else if (x > RATIO_SIDE_MAX || y > RATIO_SIDE_MAX) {
-    shown = nearestTwoDigitRatio(shape, RATIO_SIDE_MAX);
+    shown = nearestTwoDigitRatio(shape);
     exact = false;
   }
   const ratio = `${shown[0]}:${shown[1]}`;
@@ -121,15 +118,21 @@ export const artworkShapeTooExtreme = (width: number, height: number) =>
   height > width * ARTWORK_RATIO_TALL_MAX ||
   width > height * PICTURE_RATIO_WIDE_MAX;
 
+/** Whether gallery artwork is within the pixel cap and its shape limits, so the viewer draws it */
+export const artworkFits = (width: number, height: number) =>
+  fitsPixelCap(width, height) && !artworkShapeTooExtreme(width, height);
+
 /** Whether gallery artwork is shown but too tall for Card and Fitted, so it opens in Scrolling whatever was saved */
 export const opensOnlyInScrolling = (width: number, height: number) =>
-  height > width * PICTURE_RATIO_TALL_MAX &&
-  !artworkShapeTooExtreme(width, height) &&
-  fitsPixelCap(width, height);
+  height > width * PICTURE_RATIO_TALL_MAX && artworkFits(width, height);
+
+/** The sentence naming how large and how tall or wide artwork may be, with the pixel cap only when withPixelCap is set */
+export const artworkLimitsSentence = (withPixelCap: boolean) =>
+  `Artwork can be up to ${withPixelCap ? `${PICTURE_PIXELS_MAX / 1_000_000} MP, ` : ''}1:${ARTWORK_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide. Past 1:${PICTURE_RATIO_TALL_MAX} tall it opens in Scrolling only.`;
 
 export const artworkLimitText = (width: number, height: number) => {
   const shapeLimit = artworkShapeTooExtreme(width, height)
-    ? `Artwork can be up to 1:${ARTWORK_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide. Past 1:${PICTURE_RATIO_TALL_MAX} tall it opens in Scrolling only.`
+    ? artworkLimitsSentence(false)
     : null;
   if (!fitsPixelCap(width, height)) {
     const sizeLimit = pictureSizeLimitText(width, height);
@@ -189,7 +192,7 @@ export const holdPictures = (html: string) => {
 const replaceWithText = (media: Element, text: string) => {
   const message = document.createElement('div');
   message.textContent = text;
-  message.style.color = 'var(--color-label, #a3968a)';
+  message.style.color = 'var(--color-label)';
   message.style.textAlign = 'center';
   message.style.padding = '1em 0';
   media.replaceWith(message);

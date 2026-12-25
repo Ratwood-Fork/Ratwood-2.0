@@ -30,5 +30,5 @@ export const formHasImages = (form: ImageForm) =>
     form.nsfw_ooc_extra_img ||
     form.img_gallery?.length ||
     form.nsfw_img_gallery?.length ||
-    form.blocked_links?.length
+    form.blocked_links.length
   );

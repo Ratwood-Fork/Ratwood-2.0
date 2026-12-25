@@ -12,7 +12,7 @@ export type ReadingEntry = {
   state: ReaderState;
 };
 
-/** What the examine panel keeps of the gallery while it is on another page: the category, the picture, whether it has opened, each slot's reading entry and each picture's size */
+/** What the examine panel keeps of the gallery while it is on another page */
 export type GallerySession = {
   category: 'SFW' | 'NSFW';
   selected: number;
